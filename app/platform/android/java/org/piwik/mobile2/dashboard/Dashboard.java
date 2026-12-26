@@ -1098,7 +1098,14 @@ final class Dashboard {
         if(metrics.length()>1 && !busy)
             entry(panel,0,"Métrica",current,null,()->pickMetric(section));
         else if(!flat && !current.isEmpty()) panel.addView(label(current,15,accent,true));
-        if(section.optBoolean("error")) retry(panel,busy);
+        if(section.optBoolean("error")) {
+            if(section.optBoolean("invalidHour")) {
+                panel.addView(label("O servidor não conseguiu ler um horário deste período.",15,ink,false));
+                if(!busy) panel.addView(button("Escolher outra data",R.drawable.mr_calendardays,
+                    surface,accent,()->launchController("detailDate")),FILL,WRAP);
+            }
+            retry(panel,busy);
+        }
         else inlineGraph(panel,section,busy);
         JSONArray rows=section.optJSONArray("rows");
         double max=0;

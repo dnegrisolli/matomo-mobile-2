@@ -13,6 +13,15 @@ At the inspected revisions, both native catalogs delegate report detail to Titan
 
 Both platforms use `app/lib/nativeReports.js`, dashboard routing and native action names for all nine detail events. The provider requests one extra row and offsets by the number already loaded. Check pagination against classic Show All, especially when a search matches only later pages. See the offline checks and device checklist below.
 
+## Hourly report errors
+
+If the server rejects a timestamp in VisitTime.getVisitInformationPerServerTime,
+the report offers the date picker alongside retry. Retry preserves the interval,
+site and segment. An empty successful response still shows the empty state.
+Do not omit a failed day, sum daily unique counts or substitute visitor-local
+hours for the selected site's hours. The underlying server error requires
+separate diagnosis.
+
 ## Pagination integrity
 
 If the next page changes from a dimension to a summary, changes the

@@ -162,12 +162,21 @@ exports.create = function (session, publish) {
     function load(item) {
         var request = Alloy.createCollection('piwikProcessedReport');
         item.request = request;
-        function finish(success) {
+        function finish(success, error) {
             if (item.request !== request) return;
             item.request = null;
             item.pending = false;
             if (success && request.columns != null) readPage(item, request);
-            else item.view.error = true;
+            else {
+                item.view.error = true;
+                // Some servers reject a whole range when one hourly label is invalid.
+                // Keep the original range and never send the exception to native views.
+                if (item.module === 'VisitTime' && item.action === 'getVisitInformationPerServerTime' &&
+                    error && typeof error.message === 'string' &&
+                    /Date is expecting a unix timestamp/i.test(error.message)) {
+                    item.view.invalidHour = true;
+                }
+            }
             pump();
         }
 
@@ -185,7 +194,7 @@ exports.create = function (session, publish) {
             request.fetchProcessedReports(item.view.metric, {
                 account: account, segment: session.getSegment(), params: params,
                 success: function () { finish(true); },
-                error: function () { finish(false); }
+                error: function (collection, error) { finish(false, error || collection); }
             });
         } catch (error) {
             if (item.request !== request) throw error;
@@ -225,6 +234,7 @@ exports.create = function (session, publish) {
     function reload(item, metric) {
         cancel(item);
         item.pending = true;
+        delete item.view.invalidHour;
         if (metric !== undefined) {
             // A replacement first page must not inherit graph data or chart flags.
             item.view = {
