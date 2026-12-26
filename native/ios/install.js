@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 module.exports = function install(project, generated) {
     const source = name => fs.readFileSync(path.join(project, 'native/ios', name), 'utf8');
+    require("./launch")(project, generated);
     const classes = path.join(generated,'Classes');
     const app = path.join(classes,'AppModule.m');
     const swift = path.join(classes,'TiUtils+Addons.swift');

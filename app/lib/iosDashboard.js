@@ -8,7 +8,7 @@ var periods = ['today', 'yesterday', 'last7', 'last30'];
 
 exports.open = function (Alloy) {
     var layout = require('layout');
-    var window = Ti.UI.createWindow({navBarHidden: true, backgroundColor: '#ffffff',
+    var window = Ti.UI.createWindow({navBarHidden: true, backgroundColor: Ti.UI.userInterfaceStyle === Ti.UI.USER_INTERFACE_STYLE_DARK ? '#000000' : '#ffffff',
         title: 'Matomo', hidesBackButton: true});
     var fallback = Ti.UI.createButton({title: require('L')('General_Reports'), color: '#006F73', height: 48});
     window.add(fallback);
