@@ -76,6 +76,7 @@ private struct ReportDetail: Decodable {
         let metrics: [Metric]
         let rows: [Row]
         let expanded: Bool?
+        let invalidHour: Bool?
         let more, error: Bool
     }
     let title: String
@@ -438,7 +439,16 @@ private struct ReportCard: View {
                     ForEach(section.metrics) { metric in Text(metric.title).tag(metric.id) }
                 }.pickerStyle(.menu).frame(minHeight: 44)
             }
-            if section.error { Label("Report unavailable", systemImage: "exclamationmark.triangle") }
+            if section.error {
+                if section.invalidHour == true {
+                    Label("The server couldn’t read an hourly value for this period.", systemImage: "exclamationmark.triangle")
+                    Button("Choose another date", systemImage: "calendar") {
+                        action("detailDate", "")
+                    }.frame(minHeight: 44)
+                } else {
+                    Label("Report unavailable", systemImage: "exclamationmark.triangle")
+                }
+            }
             if rows.isEmpty && !busy && !section.error {
                 Text(search.isEmpty ? "No data available" : "No matching rows").foregroundStyle(.secondary)
             }
